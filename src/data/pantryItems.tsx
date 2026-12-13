@@ -1,0 +1,77 @@
+import type { PantryItem } from '@/types';
+
+export const pantryItems: PantryItem[] = [
+  {
+    id: '1',
+    name: 'Organic Milk',
+    category: 'Dairy',
+    expirationDate: '2026-12-15',
+    status: 'expiring_soon',
+    quantity: 2,
+    location: 'Fridge',
+    photoUrl: 'https://picsum.photos/seed/organicmilk/600/400',
+    storageTips:
+      'Store on a middle or lower fridge shelf rather than the door to keep temperature steady.',
+    consumptionHistory: 'Last bought on 2026-12-08 (consumed 1 carton).',
+    notes: 'Opened one carton this morning for coffee.',
+  },
+  {
+    id: '2',
+    name: 'Travnik Cheese',
+    category: 'Dairy',
+    expirationDate: '2026-12-16',
+    status: 'expiring_soon',
+    quantity: 2,
+    location: 'Fridge',
+    photoUrl: 'https://picsum.photos/seed/cheese/600/400',
+    storageTips:
+      'Keep submerged in brine inside an airtight container to prevent drying out.',
+  },
+  {
+    id: '3',
+    name: 'Red Apples',
+    category: 'Produce',
+    expirationDate: '2026-12-28',
+    status: 'fresh',
+    quantity: 6,
+    location: 'Fridge',
+    photoUrl: 'https://picsum.photos/seed/redapples/600/400',
+    storageTips:
+      'Store in the crisper drawer away from leafy greens, as apples release ethylene gas.',
+    consumptionHistory: 'Usually lasts about 2 weeks in the crisper.',
+  },
+  {
+    id: '4',
+    name: 'Whole Grain Bread',
+    category: 'Bakery',
+    expirationDate: '2026-12-12',
+    status: 'expired',
+    quantity: 1,
+    location: 'Counter',
+    photoUrl: 'https://picsum.photos/seed/sourdoughbread/600/400',
+    notes: 'Check before using; freeze extra slices next time.',
+  },
+  {
+    id: '5',
+    name: 'Greek Yogurt',
+    category: 'Dairy',
+    expirationDate: '2026-12-24',
+    status: 'fresh',
+    quantity: 3,
+    location: 'Fridge',
+    photoUrl: 'https://picsum.photos/seed/yogurt/600/400',
+    storageTips: 'Keep tightly sealed at 4°C or below.',
+  },
+  {
+    id: '6',
+    name: 'Free-Range Eggs',
+    category: 'Pantry',
+    expirationDate: '2027-01-05',
+    status: 'fresh',
+    quantity: 10,
+    location: 'Fridge',
+    photoUrl: 'https://picsum.photos/seed/farmeggs/600/400',
+    storageTips:
+      'Keep in the original carton to protect from fridge odors and moisture loss.',
+  },
+];
