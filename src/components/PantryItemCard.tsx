@@ -1,44 +1,72 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { ExpirationStatus, PantryItem } from '@/types';
 
 type PantryItemCardProps = {
   item: PantryItem;
+  style?: StyleProp<ViewStyle>;
 };
 
-const statusConfig: Record<
-  ExpirationStatus,
-  { label: string; bg: string; text: string }
-> = {
-  expired: { label: 'Expired', bg: '#FEE2E2', text: '#991B1B' },
-  expiring_soon: { label: 'Expiring Soon', bg: '#FCE7E7', text: '#B91C1C' },
-  fresh: { label: 'Fresh', bg: '#DCFCE7', text: '#166534' },
+const statusLabels: Record<ExpirationStatus, string> = {
+  expired: 'Expired',
+  expiring_soon: 'Expiring Soon',
+  fresh: 'Fresh',
 };
 
-export default function PantryItemCard({ item }: PantryItemCardProps) {
-  const badge = statusConfig[item.status];
+export default function PantryItemCard({ item, style }: PantryItemCardProps) {
+  const theme = useTheme();
+
+  const badgeColors =
+    item.status === 'expired'
+      ? { bg: theme.dangerBg, text: theme.dangerText }
+      : item.status === 'expiring_soon'
+        ? { bg: theme.warningBg, text: theme.warningText }
+        : { bg: theme.successBg, text: theme.successText };
 
   return (
     <Pressable
       onPress={() => console.log('Open', item.id)}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: theme.card, borderColor: theme.border },
+        pressed && styles.pressed,
+        style,
+      ]}
     >
-      <Image source={{ uri: item.photoUrl }} style={styles.image} />
+      <View>
+        <Image source={{ uri: item.photoUrl }} style={styles.photo} />
+        <Text
+          style={[
+            styles.badge,
+            { backgroundColor: badgeColors.bg, color: badgeColors.text },
+          ]}
+        >
+          {statusLabels[item.status]}
+        </Text>
+      </View>
 
       <View style={styles.content}>
         <View style={styles.headerRow}>
-          <Text style={styles.title}>{item.name}</Text>
-          <Text style={styles.quantity}>{item.quantity}x</Text>
-        </View>
-
-        <Text style={styles.details}>
-          {item.category} · {item.location} · Exp: {item.expirationDate}
-        </Text>
-
-        <View style={[styles.badge, { backgroundColor: badge.bg }]}>
-          <Text style={[styles.badgeText, { color: badge.text }]}>
-            {badge.label}
+          <Text style={[styles.title, { color: theme.text }]}>
+            {item.name}
+          </Text>
+          <Text style={[styles.quantity, { color: theme.primary }]}>
+            {item.quantity}x
           </Text>
         </View>
+
+        <Text style={[styles.details, { color: theme.muted }]}>
+          {item.category} · {item.location} · Exp: {item.expirationDate}
+        </Text>
       </View>
     </Pressable>
   );
@@ -46,51 +74,48 @@ export default function PantryItemCard({ item }: PantryItemCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    overflow: 'hidden',
   },
   pressed: {
     opacity: 0.6,
   },
-  image: {
+  photo: {
     width: '100%',
-    height: 160,
+    aspectRatio: 16 / 9,
+  },
+  badge: {
+    position: 'absolute',
+    top: Spacing.sm,
+    right: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.pill,
+    fontSize: FontSize.small,
+    fontWeight: '600',
+    overflow: 'hidden',
   },
   content: {
-    padding: 12,
-    gap: 6,
+    padding: Spacing.md,
+    gap: Spacing.xs,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: Spacing.sm,
   },
   title: {
-    fontSize: 17,
+    flex: 1,
+    fontSize: FontSize.title,
     fontWeight: '700',
-    color: '#1E293B',
   },
   quantity: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: FontSize.body,
+    fontWeight: '700',
   },
   details: {
-    fontSize: 13,
-    color: '#64748B',
-  },
-  badge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    marginTop: 2,
-  },
-  badgeText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.small,
   },
 });
