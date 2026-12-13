@@ -1,3 +1,6 @@
+import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import type { ExpirationStatus, PantryItem } from "@/types";
 import {
   Image,
   Pressable,
@@ -6,35 +9,43 @@ import {
   View,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
-import type { ExpirationStatus, PantryItem } from '@/types';
+} from "react-native";
 
 type PantryItemCardProps = {
   item: PantryItem;
   style?: StyleProp<ViewStyle>;
+  onLongPress?: () => void;
 };
 
 const statusLabels: Record<ExpirationStatus, string> = {
-  expired: 'Expired',
-  expiring_soon: 'Expiring Soon',
-  fresh: 'Fresh',
+  expired: "Expired",
+  expiring_soon: "Expiring Soon",
+  fresh: "Fresh",
 };
 
-export default function PantryItemCard({ item, style }: PantryItemCardProps) {
+export default function PantryItemCard({
+  item,
+  style,
+  onLongPress,
+}: PantryItemCardProps) {
   const theme = useTheme();
+  const statusLabel = statusLabels[item.status];
 
   const badgeColors =
-    item.status === 'expired'
+    item.status === "expired"
       ? { bg: theme.dangerBg, text: theme.dangerText }
-      : item.status === 'expiring_soon'
+      : item.status === "expiring_soon"
         ? { bg: theme.warningBg, text: theme.warningText }
         : { bg: theme.successBg, text: theme.successText };
 
   return (
     <Pressable
-      onPress={() => console.log('Open', item.id)}
+      onPress={() => console.log("Open", item.id)}
+      onLongPress={onLongPress}
+      android_ripple={{ color: theme.border }}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.name}, quantity ${item.quantity}, ${item.category} in ${item.location}, ${statusLabel}, expires ${item.expirationDate}`}
+      accessibilityHint="Long press to delete"
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.card, borderColor: theme.border },
@@ -50,15 +61,13 @@ export default function PantryItemCard({ item, style }: PantryItemCardProps) {
             { backgroundColor: badgeColors.bg, color: badgeColors.text },
           ]}
         >
-          {statusLabels[item.status]}
+          {statusLabel}
         </Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.headerRow}>
-          <Text style={[styles.title, { color: theme.text }]}>
-            {item.name}
-          </Text>
+          <Text style={[styles.title, { color: theme.text }]}>{item.name}</Text>
           <Text style={[styles.quantity, { color: theme.primary }]}>
             {item.quantity}x
           </Text>
@@ -76,44 +85,44 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: Radius.md,
     borderWidth: 1,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   pressed: {
     opacity: 0.6,
   },
   photo: {
-    width: '100%',
+    width: "100%",
     aspectRatio: 16 / 9,
   },
   badge: {
-    position: 'absolute',
+    position: "absolute",
     top: Spacing.sm,
     right: Spacing.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderRadius: Radius.pill,
     fontSize: FontSize.small,
-    fontWeight: '600',
-    overflow: 'hidden',
+    fontWeight: "600",
+    overflow: "hidden",
   },
   content: {
     padding: Spacing.md,
     gap: Spacing.xs,
   },
   headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     gap: Spacing.sm,
   },
   title: {
     flex: 1,
     fontSize: FontSize.title,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   quantity: {
     fontSize: FontSize.body,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   details: {
     fontSize: FontSize.small,
