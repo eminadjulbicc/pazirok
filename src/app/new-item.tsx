@@ -1,13 +1,14 @@
-import { FontSize, Radius, Spacing } from "@/constants/theme";
+import PantryItemForm from "@/components/PantryItemForm";
+import { FontSize } from "@/constants/theme";
+import { savePantryItem, type PantryItemInput } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { emptyFormValues } from "@/utils/validate";
 import { Stack, useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, StyleSheet, Text } from "react-native";
 
 export default function NewItemModal() {
   const router = useRouter();
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
 
   function close() {
     if (router.canGoBack()) {
@@ -17,16 +18,13 @@ export default function NewItemModal() {
     }
   }
 
+  async function handleCreate(data: PantryItemInput) {
+    await savePantryItem(data);
+    close();
+  }
+
   return (
-    <View
-      style={[
-        styles.screen,
-        {
-          backgroundColor: theme.background,
-          paddingBottom: Spacing.lg + insets.bottom,
-        },
-      ]}
-    >
+    <>
       <Stack.Screen
         options={{
           title: "Add Item",
@@ -43,74 +41,17 @@ export default function NewItemModal() {
         }}
       />
 
-      <View style={styles.container}>
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: theme.card, borderColor: theme.border },
-          ]}
-        >
-          <Text style={[styles.title, { color: theme.text }]}>
-            New Pantry Item
-          </Text>
-          <Text style={[styles.body, { color: theme.muted }]}>
-            The form for adding an item name, category, expiration date,
-            quantity, and photo will be implemented in Week 9.
-          </Text>
-        </View>
-
-        <Pressable
-          onPress={close}
-          style={({ pressed }) => [
-            styles.doneButton,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.doneText, { color: theme.onPrimary }]}>
-            Done
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+      <PantryItemForm
+        initialValues={emptyFormValues}
+        submitLabel="Save Item"
+        onSubmit={handleCreate}
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    padding: Spacing.md,
-  },
-  container: {
-    width: "100%",
-    maxWidth: 600,
-    alignSelf: "center",
-    gap: Spacing.md,
-  },
-  card: {
-    padding: Spacing.md,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    gap: Spacing.xs,
-  },
-  title: {
-    fontSize: FontSize.title,
-    fontWeight: "700",
-  },
-  body: {
-    fontSize: FontSize.body,
-    lineHeight: 22,
-  },
   headerAction: {
-    fontSize: FontSize.body,
-    fontWeight: "600",
-  },
-  doneButton: {
-    paddingVertical: Spacing.md,
-    borderRadius: Radius.md,
-    alignItems: "center",
-  },
-  doneText: {
     fontSize: FontSize.body,
     fontWeight: "600",
   },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,7 +9,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyState from '@/components/EmptyState';
 import FilterChip from '@/components/FilterChip';
@@ -45,34 +45,36 @@ export default function HomeScreen() {
   const [filter, setFilter] = useState<FilterOption>('all');
   const [sortBy, setSortBy] = useState<SortOption>('none');
 
-  useEffect(() => {
-    let ignore = false;
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
 
-    async function loadItems() {
-      try {
-        const data = await fetchPantryItems();
-        if (!ignore) {
-          setItems(data);
-          setStatus('ready');
-        }
-      } catch (error) {
-        if (!ignore) {
-          setErrorMessage(
-            error instanceof Error
-              ? error.message
-              : 'Could not load pantry items'
-          );
-          setStatus('error');
+      async function loadItems() {
+        try {
+          const data = await fetchPantryItems();
+          if (!ignore) {
+            setItems(data);
+            setStatus('ready');
+          }
+        } catch (error) {
+          if (!ignore) {
+            setErrorMessage(
+              error instanceof Error
+                ? error.message
+                : 'Could not load pantry items'
+            );
+            setStatus('error');
+          }
         }
       }
-    }
 
-    loadItems();
+      loadItems();
 
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+      return () => {
+        ignore = true;
+      };
+    }, [attempt])
+  );
 
   function handleRetry() {
     setStatus('loading');

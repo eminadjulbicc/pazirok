@@ -2,16 +2,23 @@ import EmptyState from "@/components/EmptyState";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { getPantryItem } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
-import type { ExpirationStatus } from "@/types";
+import type { ExpirationStatus, PantryItem } from "@/types";
 import { formatDate } from "@/utils/format";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
-    Image,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Link,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import { useCallback, useState } from "react";
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,7 +35,15 @@ export default function ItemDetailsScreen() {
   const insets = useSafeAreaInsets();
 
   const itemId = Array.isArray(id) ? id[0] : id;
-  const item = getPantryItem(itemId);
+  const [item, setItem] = useState<PantryItem | undefined>(() =>
+    getPantryItem(itemId),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      setItem(getPantryItem(itemId));
+    }, [itemId]),
+  );
 
   function handleBackToList() {
     if (router.canGoBack()) {
@@ -86,7 +101,23 @@ export default function ItemDetailsScreen() {
         { paddingBottom: Spacing.lg + insets.bottom },
       ]}
     >
-      <Stack.Screen options={{ title: item.name }} />
+      <Stack.Screen
+        options={{
+          title: item.name,
+          headerRight: () => (
+            <Link
+              href={`/edit-item/${item.id}`}
+              style={{
+                color: theme.primary,
+                fontSize: FontSize.body,
+                fontWeight: "600",
+              }}
+            >
+              Edit
+            </Link>
+          ),
+        }}
+      />
 
       <View style={styles.container}>
         <Image source={{ uri: item.photoUrl }} style={styles.photo} />

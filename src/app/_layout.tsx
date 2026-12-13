@@ -7,16 +7,17 @@
  * │   └── shopping — Stack (src/app/(tabs)/shopping/_layout.tsx)
  * │       └── index — Shopping List (/shopping)
  * ├── new-item — Modal (Add Item, presentation: 'modal')
+ * ├── edit-item/[id] — Modal (Edit Item, presentation: 'modal')
  * ├── about — About Screen (/about)
  * └── +not-found — Not Found Screen
  */
 
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useHeaderOptions } from '@/hooks/use-header-options';
+import { useHeaderOptions } from "@/hooks/use-header-options";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
 export const unstable_settings = {
-  initialRouteName: '(tabs)',
+  initialRouteName: "(tabs)",
 };
 
 export default function RootLayout() {
@@ -30,12 +31,19 @@ export default function RootLayout() {
         <Stack.Screen
           name="new-item"
           options={{
-            title: 'Add Item',
-            presentation: 'modal',
+            title: "Add Item",
+            presentation: "modal",
           }}
         />
-        <Stack.Screen name="about" options={{ title: 'About' }} />
-        <Stack.Screen name="+not-found" options={{ title: 'Not Found' }} />
+        <Stack.Screen
+          name="edit-item/[id]"
+          options={{
+            title: "Edit Item",
+            presentation: "modal",
+          }}
+        />
+        <Stack.Screen name="about" options={{ title: "About" }} />
+        <Stack.Screen name="+not-found" options={{ title: "Not Found" }} />
       </Stack>
     </>
   );
