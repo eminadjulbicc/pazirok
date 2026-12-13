@@ -12,3 +12,10 @@ export async function fetchPantryItems(
   }
   return pantryItems;
 }
+
+export function getPantryItem(id?: string): PantryItem | undefined {
+  if (!id) {
+    return undefined;
+  }
+  return pantryItems.find((item) => item.id === id);
+}

@@ -1,6 +1,7 @@
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { ExpirationStatus, PantryItem } from "@/types";
+import { formatDate } from "@/utils/format";
 import {
   Image,
   Pressable,
@@ -14,6 +15,7 @@ import {
 type PantryItemCardProps = {
   item: PantryItem;
   style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
   onLongPress?: () => void;
 };
 
@@ -26,10 +28,12 @@ const statusLabels: Record<ExpirationStatus, string> = {
 export default function PantryItemCard({
   item,
   style,
+  onPress,
   onLongPress,
 }: PantryItemCardProps) {
   const theme = useTheme();
   const statusLabel = statusLabels[item.status];
+  const formattedDate = formatDate(item.expirationDate);
 
   const badgeColors =
     item.status === "expired"
@@ -40,12 +44,12 @@ export default function PantryItemCard({
 
   return (
     <Pressable
-      onPress={() => console.log("Open", item.id)}
+      onPress={onPress}
       onLongPress={onLongPress}
       android_ripple={{ color: theme.border }}
       accessibilityRole="button"
-      accessibilityLabel={`${item.name}, quantity ${item.quantity}, ${item.category} in ${item.location}, ${statusLabel}, expires ${item.expirationDate}`}
-      accessibilityHint="Long press to delete"
+      accessibilityLabel={`${item.name}, quantity ${item.quantity}, ${item.category} in ${item.location}, ${statusLabel}, expires ${formattedDate}`}
+      accessibilityHint="Opens the item. Long press to delete."
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: theme.card, borderColor: theme.border },
@@ -74,7 +78,7 @@ export default function PantryItemCard({
         </View>
 
         <Text style={[styles.details, { color: theme.muted }]}>
-          {item.category} · {item.location} · Exp: {item.expirationDate}
+          {item.category} · {item.location} · Exp: {formattedDate}
         </Text>
       </View>
     </Pressable>
