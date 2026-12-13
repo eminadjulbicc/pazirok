@@ -2,13 +2,8 @@ import { ScrollView, StyleSheet } from 'react-native';
 import PantryItemCard from '@/components/PantryItemCard';
 import PantrySummaryHeader from '@/components/PantrySummaryHeader';
 import { pantryItems } from '@/data/pantryItems';
-// Uncomment to temporarily test Task 7 (Details Component):
-// import PantryItemDetails from '@/components/PantryItemDetails';
 
 export default function HomeScreen() {
-  // For Task 7 verification, temporarily return:
-  // return <PantryItemDetails item={pantryItems[0]} />;
-
   return (
     <ScrollView
       style={styles.screen}
@@ -33,4 +28,5 @@ const styles = StyleSheet.create({
     gap: 12,
   },
 });
+
 
