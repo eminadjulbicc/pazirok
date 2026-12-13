@@ -1,25 +1,34 @@
-export type ExpirationStatus = 'expired' | 'expiring_soon' | 'fresh';
+export type ExpirationStatus = "expired" | "expiring_soon" | "fresh";
 
 export type FoodCategory =
-  | 'Dairy'
-  | 'Produce'
-  | 'Bakery'
-  | 'Meat'
-  | 'Pantry'
-  | 'Beverages';
+  | "Dairy"
+  | "Produce"
+  | "Bakery"
+  | "Meat"
+  | "Pantry"
+  | "Beverages";
 
-export type StorageLocation = 'Fridge' | 'Freezer' | 'Pantry' | 'Counter';
+export type StorageLocation = "Fridge" | "Freezer" | "Pantry" | "Counter";
 
 export type PantryItem = {
   id: string;
   name: string;
   category: FoodCategory;
-  expirationDate: string; // e.g. '2026-12-16'
+  expirationDate: string;
   status: ExpirationStatus;
   quantity: number;
   location: StorageLocation;
   photoUrl: string;
   storageTips?: string;
   consumptionHistory?: string;
+  notes?: string;
+};
+
+export type PantryItemInput = {
+  name: string;
+  expirationDate: string;
+  quantity: number;
+  category: FoodCategory;
+  location: StorageLocation;
   notes?: string;
 };

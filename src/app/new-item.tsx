@@ -1,25 +1,27 @@
-import PantryItemForm from "@/components/PantryItemForm";
-import { FontSize } from "@/constants/theme";
-import { savePantryItem, type PantryItemInput } from "@/data/api";
-import { useTheme } from "@/hooks/use-theme";
-import { emptyFormValues } from "@/utils/validate";
-import { Stack, useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import PantryItemForm from '@/components/PantryItemForm';
+import { FontSize } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { usePantryStore } from '@/store/pantry-store';
+import type { PantryItemInput } from '@/types';
+import { emptyFormValues } from '@/utils/validate';
 
 export default function NewItemModal() {
   const router = useRouter();
   const theme = useTheme();
+  const addItem = usePantryStore((s) => s.addItem);
 
   function close() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace("/");
+      router.replace('/');
     }
   }
 
   async function handleCreate(data: PantryItemInput) {
-    await savePantryItem(data);
+    await addItem(data);
     close();
   }
 
@@ -27,7 +29,7 @@ export default function NewItemModal() {
     <>
       <Stack.Screen
         options={{
-          title: "Add Item",
+          title: 'Add Item',
           headerLeft: () => (
             <Pressable
               onPress={close}
@@ -53,7 +55,7 @@ export default function NewItemModal() {
 const styles = StyleSheet.create({
   headerAction: {
     fontSize: FontSize.body,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   pressed: {
     opacity: 0.7,

@@ -1,42 +1,26 @@
-import type { FoodCategory, PantryItem, StorageLocation } from "@/types";
-import { deriveExpirationStatus } from "@/utils/validate";
-import { pantryItems as initialPantryItems } from "./pantryItems";
-
-export type PantryItemInput = {
-  name: string;
-  expirationDate: string;
-  quantity: number;
-  category: FoodCategory;
-  location: StorageLocation;
-  notes?: string;
-};
+import type { PantryItem, PantryItemInput } from '@/types';
+import { deriveExpirationStatus } from '@/utils/validate';
+import { pantryItems as initialPantryItems } from './pantryItems';
 
 let items: PantryItem[] = [...initialPantryItems];
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function fetchPantryItems(
-  options: { fail?: boolean } = {},
+  options: { fail?: boolean } = {}
 ): Promise<PantryItem[]> {
   await wait(800);
   if (options.fail) {
-    throw new Error("Could not load pantry items");
+    throw new Error('Could not load pantry items');
   }
   return [...items];
 }
 
-export function getPantryItem(id?: string): PantryItem | undefined {
-  if (!id) {
-    return undefined;
-  }
-  return items.find((item) => item.id === id);
-}
-
 export async function savePantryItem(
-  input: PantryItemInput,
+  input: PantryItemInput
 ): Promise<PantryItem> {
   await wait(600);
-  const slug = encodeURIComponent(input.name.toLowerCase().replace(/\s+/g, ""));
+  const slug = encodeURIComponent(input.name.toLowerCase().replace(/\s+/g, ''));
   const created: PantryItem = {
     id: String(Date.now()),
     name: input.name,
@@ -45,7 +29,7 @@ export async function savePantryItem(
     status: deriveExpirationStatus(input.expirationDate),
     quantity: input.quantity,
     location: input.location,
-    photoUrl: `https://picsum.photos/seed/${slug || "pantryitem"}/600/400`,
+    photoUrl: `https://picsum.photos/seed/${slug || 'pantryitem'}/600/400`,
     notes: input.notes,
   };
   items = [created, ...items];
@@ -54,7 +38,7 @@ export async function savePantryItem(
 
 export async function updatePantryItem(
   id: string,
-  input: PantryItemInput,
+  input: PantryItemInput
 ): Promise<PantryItem | undefined> {
   await wait(600);
   const index = items.findIndex((item) => item.id === id);
@@ -73,4 +57,9 @@ export async function updatePantryItem(
   };
   items = items.map((item) => (item.id === id ? updated : item));
   return updated;
+}
+
+export async function deletePantryItem(id: string): Promise<void> {
+  await wait(400);
+  items = items.filter((item) => item.id !== id);
 }

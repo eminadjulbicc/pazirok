@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -9,18 +9,17 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyState from '@/components/EmptyState';
 import FilterChip from '@/components/FilterChip';
 import PantryItemCard from '@/components/PantryItemCard';
 import PantrySummaryHeader from '@/components/PantrySummaryHeader';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { fetchPantryItems } from '@/data/api';
 import { useTheme } from '@/hooks/use-theme';
+import { usePantryStore } from '@/store/pantry-store';
 import type { ExpirationStatus, PantryItem } from '@/types';
 
-type LoadStatus = 'loading' | 'error' | 'ready';
 type FilterOption = 'all' | ExpirationStatus;
 type SortOption = 'none' | 'soonest' | 'most_stock';
 
@@ -37,55 +36,21 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
-  const [items, setItems] = useState<PantryItem[]>([]);
-  const [status, setStatus] = useState<LoadStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [attempt, setAttempt] = useState(0);
+  const items = usePantryStore((s) => s.items);
+  const status = usePantryStore((s) => s.status);
+  const error = usePantryStore((s) => s.error);
+  const load = usePantryStore((s) => s.load);
+  const refresh = usePantryStore((s) => s.refresh);
+  const deleteItem = usePantryStore((s) => s.deleteItem);
+
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FilterOption>('all');
   const [sortBy, setSortBy] = useState<SortOption>('none');
 
-  useFocusEffect(
-    useCallback(() => {
-      let ignore = false;
-
-      async function loadItems() {
-        try {
-          const data = await fetchPantryItems();
-          if (!ignore) {
-            setItems(data);
-            setStatus('ready');
-          }
-        } catch (error) {
-          if (!ignore) {
-            setErrorMessage(
-              error instanceof Error
-                ? error.message
-                : 'Could not load pantry items'
-            );
-            setStatus('error');
-          }
-        }
-      }
-
-      loadItems();
-
-      return () => {
-        ignore = true;
-      };
-    }, [attempt])
-  );
-
-  function handleRetry() {
-    setStatus('loading');
-    setAttempt((prev) => prev + 1);
-  }
-
   async function handleRefresh() {
     setRefreshing(true);
     try {
-      const data = await fetchPantryItems();
-      setItems(data);
+      await refresh();
     } catch {
       Alert.alert('Refresh failed', 'Could not refresh pantry items.');
     } finally {
@@ -99,8 +64,9 @@ export default function HomeScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () =>
-          setItems((list) => list.filter((entry) => entry.id !== item.id)),
+        onPress: () => {
+          void deleteItem(item.id);
+        },
       },
     ]);
   }
@@ -109,7 +75,7 @@ export default function HomeScreen() {
     setSortBy((current) => (current === option ? 'none' : option));
   }
 
-  if (status === 'loading') {
+  if (status === 'idle' || status === 'loading') {
     return (
       <View
         style={[styles.centerScreen, { backgroundColor: theme.background }]}
@@ -128,10 +94,12 @@ export default function HomeScreen() {
         style={[styles.centerScreen, { backgroundColor: theme.background }]}
       >
         <Text style={[styles.errorTitle, { color: theme.text }]}>
-          {errorMessage}
+          {error ?? 'Could not load pantry items'}
         </Text>
         <Pressable
-          onPress={handleRetry}
+          onPress={() => {
+            void load();
+          }}
           style={({ pressed }) => [
             styles.retryButton,
             { backgroundColor: theme.primary },
@@ -291,3 +259,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+

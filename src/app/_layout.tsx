@@ -12,16 +12,23 @@
  * └── +not-found — Not Found Screen
  */
 
-import { useHeaderOptions } from "@/hooks/use-header-options";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useHeaderOptions } from '@/hooks/use-header-options';
+import { usePantryStore } from '@/store/pantry-store';
 
 export const unstable_settings = {
-  initialRouteName: "(tabs)",
+  initialRouteName: '(tabs)',
 };
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
+  const load = usePantryStore((s) => s.load);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <>
@@ -31,19 +38,19 @@ export default function RootLayout() {
         <Stack.Screen
           name="new-item"
           options={{
-            title: "Add Item",
-            presentation: "modal",
+            title: 'Add Item',
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
           name="edit-item/[id]"
           options={{
-            title: "Edit Item",
-            presentation: "modal",
+            title: 'Edit Item',
+            presentation: 'modal',
           }}
         />
-        <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen name="+not-found" options={{ title: "Not Found" }} />
+        <Stack.Screen name="about" options={{ title: 'About' }} />
+        <Stack.Screen name="+not-found" options={{ title: 'Not Found' }} />
       </Stack>
     </>
   );
