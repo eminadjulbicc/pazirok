@@ -1,43 +1,41 @@
-import { FontSize } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { Link, Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+/*
+ * Root Stack (src/app/_layout.tsx)
+ * ├── (tabs) — NativeTabs (src/app/(tabs)/_layout.tsx)
+ * │   ├── (pantry) — Stack (src/app/(tabs)/(pantry)/_layout.tsx)
+ * │   │   ├── index — Main Pantry List (/)
+ * │   │   └── item/[id] — Item Details (/item/[id])
+ * │   └── shopping — Stack (src/app/(tabs)/shopping/_layout.tsx)
+ * │       └── index — Shopping List (/shopping)
+ * ├── new-item — Modal (Add Item, presentation: 'modal')
+ * ├── about — About Screen (/about)
+ * └── +not-found — Not Found Screen
+ */
+
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useHeaderOptions } from '@/hooks/use-header-options';
+
+export const unstable_settings = {
+  initialRouteName: '(tabs)',
+};
 
 export default function RootLayout() {
-  const theme = useTheme();
+  const headerOptions = useHeaderOptions();
 
   return (
     <>
       <StatusBar style="auto" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: theme.background },
-          headerTintColor: theme.text,
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: theme.background },
-        }}
-      >
+      <Stack screenOptions={headerOptions}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
-          name="index"
+          name="new-item"
           options={{
-            title: "PaziRok",
-            headerRight: () => (
-              <Link
-                href="/about"
-                style={{
-                  color: theme.primary,
-                  fontSize: FontSize.body,
-                  fontWeight: "600",
-                }}
-              >
-                About
-              </Link>
-            ),
+            title: 'Add Item',
+            presentation: 'modal',
           }}
         />
-        <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen name="item/[id]" options={{ title: "" }} />
-        <Stack.Screen name="+not-found" options={{ title: "Not Found" }} />
+        <Stack.Screen name="about" options={{ title: 'About' }} />
+        <Stack.Screen name="+not-found" options={{ title: 'Not Found' }} />
       </Stack>
     </>
   );
