@@ -1,56 +1,82 @@
-# Welcome to your Expo app 👋
+# PaziRok
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+PaziRok is a smart pantry/fridge management app for tracking home groceries and expiration dates. Users save food items with photos and expiration details to prevent food waste and organize their kitchen inventory.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run the project
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Features
 
-### Other setup steps
+- [x] Typed pantry data model and mock items
+- [x] Shared light and dark theme with responsive layout
+- [x] Main pantry list (`FlatList`) with loading, error, and empty states, pull-to-refresh, expiration status filters, sorting, and long-press delete
+- [x] Dynamic item details screen with storage tips, About screen, and custom Not-Found screen (Expo Router)
+- [x] Native bottom tabs (Pantry and Shopping List) with nested Stacks and Add Item modal
+- [x] Create and edit item forms with input validation and keyboard handling
+- [x] Global Zustand store keeping Pantry, Item Details, Forms, and Shopping List in sync
+- [x] Data saved on the device (Zustand persist + AsyncStorage)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- [ ] Local persistence on the device
+- [ ] Item photos from camera or photo library
+- [ ] Haptic feedback when marking items as consumed
+- [ ] Supabase email/password login and database sync
+- [ ] Push notifications for expiring items and custom storage location tags
 
-## Learn more
+## Screenshots
 
-To learn more about developing your project with Expo, look at the following resources:
+### Light and Dark Mode
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+![Home in light mode](docs/home-light.png)
+![Home in dark mode](docs/home-dark.png)
 
-## Join the community
+### Tabs
 
-Join our community of developers creating universal apps.
+![Pantry tab](docs/tab-pantry.png)
+![Shopping List tab](docs/tab-shopping.png)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
+## Add / Edit Item Form Plan
+
+| Field | Input | Keyboard | Validation Rule |
+| :--- | :--- | :--- | :--- |
+| Item Name | Text | Default (`words`) | Required; cannot be empty or spaces only |
+| Expiration Date | Date text (`YYYY-MM-DD`) | Numbers & punctuation | Required; valid calendar date; cannot be in the past |
+| Quantity | Number | Decimal pad | Required; positive number (accepts `,` or `.`, e.g. `1,5`) |
+| Category | Choice (chips) | None | Required; one of Dairy, Produce, Bakery, Meat, Pantry, Beverages |
+| Storage Location | Choice (chips) | None | Required; one of Fridge, Freezer, Pantry, Counter |
+| Add Notes | Switch + optional multiline text | Default (`sentences`) | Optional; text field only shown when switch is on |
+
+## State Map
+
+| State | Screens Using It | Scope | Reason |
+| :--- | :--- | :--- | :--- |
+| `items` (pantry array) | Pantry list, Item details, Add/Edit modals, Shopping List | Global (Zustand) | Read and updated across all screens |
+| `status` & `error` (load state) | Root layout, Pantry list, Item details, Edit modal, Shopping List | Global (Zustand) | Tracks the single initial load across every screen |
+| `filter` & `sortBy` | Pantry list | Local (`useState`) | Only controls how the list tab displays items |
+| `refreshing` | Pantry list | Local (`useState`) | Only drives the list's pull-to-refresh spinner |
+| `checkedIds` | Shopping List | Local (`useState`) | Only tracks basket checkmarks on the shopping tab |
+| `values`, `submitted`, `saving` | Add / Edit item form | Local (`useState`) | Temporary draft input that resets when the modal closes |
+
+## Zustand Selector Note
+
+A selector that returns a plain object literal creates a new object reference on every render, which causes Zustand's equality check to detect a change every time and trigger an infinite re-render loop unless each value is selected individually or wrapped with `useShallow`.
+Hub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Saved on the device
+
+**Saved:**
+- `items` — the user's pantry inventory (added, edited, and deleted grocery items), stored in AsyncStorage under the key `pazirok-pantry`.
+
+**Not saved:**
+- `hydrated` — runtime flag that starts as `false` until device storage finishes loading.
+- `filter` and `sortBy` — only for one screen (temporary Pantry list view controls).
+- `checkedIds` — only for one screen (temporary basket checkmarks on the Shopping List tab).
+- `values`, `submitted`, and `saving` — only for one screen (temporary Add/Edit form draft state).
+- Summary counts, filtered/sorted lists, and restock totals — derived from `items` during render.
+- Store actions (`addItem`, `updateItem`, `deleteItem`) — functions, not data.
+- Future authentication tokens or passwords — secrets that must not be stored in plain AsyncStorage.
+
