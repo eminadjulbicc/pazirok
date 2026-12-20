@@ -18,6 +18,8 @@ npx expo start
 - [x] Native bottom tabs (Pantry and Shopping List) with nested Stacks and Add Item modal
 - [x] Create and edit item forms with input validation and keyboard handling
 - [x] Global Zustand store keeping Pantry, Item Details, Forms, and Shopping List in sync
+- [x] Data saved on the device (Zustand persist + AsyncStorage)
+
 - [ ] Local persistence on the device
 - [ ] Item photos from camera or photo library
 - [ ] Haptic feedback when marking items as consumed
