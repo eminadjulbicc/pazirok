@@ -1,9 +1,16 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FontSize, Radius, Spacing } from '@/constants/theme';
-import { pantryItems } from '@/data/pantryItems';
-import { useTheme } from '@/hooks/use-theme';
-import { usePantryStore } from '@/store/pantry-store';
+import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { pantryItems } from "@/data/pantryItems";
+import { useTheme } from "@/hooks/use-theme";
+import { syncStatuses, usePantryStore } from '@/store/pantry-store';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AboutScreen() {
   const theme = useTheme();
@@ -11,23 +18,24 @@ export default function AboutScreen() {
 
   async function reset() {
     await usePantryStore.persist.clearStorage();
-    usePantryStore.setState({ items: pantryItems });
+    usePantryStore.setState({ items: syncStatuses(pantryItems) });
   }
+
 
   function confirmReset() {
     Alert.alert(
-      'Reset sample data?',
-      'All saved pantry changes on this device will be cleared and replaced with the default items.',
+      "Reset sample data?",
+      "All saved pantry changes on this device will be cleared and replaced with the default items.",
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: "Cancel", style: "cancel" },
         {
-          text: 'Reset',
-          style: 'destructive',
+          text: "Reset",
+          style: "destructive",
           onPress: () => {
             void reset();
           },
         },
-      ]
+      ],
     );
   }
 
@@ -101,22 +109,22 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
   },
   container: {
-    width: '100%',
+    width: "100%",
     maxWidth: 600,
-    alignSelf: 'center',
+    alignSelf: "center",
     gap: Spacing.md,
   },
   title: {
     fontSize: FontSize.hero,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   subtitle: {
     fontSize: FontSize.body,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   sectionTitle: {
     fontSize: FontSize.title,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   card: {
     padding: Spacing.md,
@@ -134,11 +142,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: 1,
-    alignItems: 'center',
+    alignItems: "center",
   },
   resetText: {
     fontSize: FontSize.body,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   pressed: {
     opacity: 0.7,
