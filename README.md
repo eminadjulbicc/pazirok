@@ -63,3 +63,18 @@ npx expo start
 A selector that returns a plain object literal creates a new object reference on every render, which causes Zustand's equality check to detect a change every time and trigger an infinite re-render loop unless each value is selected individually or wrapped with `useShallow`.
 Hub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Saved on the device
+
+**Saved:**
+- `items` — the user's pantry inventory (added, edited, and deleted grocery items), stored in AsyncStorage under the key `pazirok-pantry`.
+
+**Not saved:**
+- `hydrated` — runtime flag that starts as `false` until device storage finishes loading.
+- `filter` and `sortBy` — only for one screen (temporary Pantry list view controls).
+- `checkedIds` — only for one screen (temporary basket checkmarks on the Shopping List tab).
+- `values`, `submitted`, and `saving` — only for one screen (temporary Add/Edit form draft state).
+- Summary counts, filtered/sorted lists, and restock totals — derived from `items` during render.
+- Store actions (`addItem`, `updateItem`, `deleteItem`) — functions, not data.
+- Future authentication tokens or passwords — secrets that must not be stored in plain AsyncStorage.
+
