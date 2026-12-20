@@ -22,9 +22,7 @@ export default function ShoppingListScreen() {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
 
   const items = usePantryStore((s) => s.items);
-  const status = usePantryStore((s) => s.status);
-  const error = usePantryStore((s) => s.error);
-  const load = usePantryStore((s) => s.load);
+  const hydrated = usePantryStore((s) => s.hydrated);
 
   function toggleChecked(id: string) {
     setCheckedIds((current) =>
@@ -34,7 +32,7 @@ export default function ShoppingListScreen() {
     );
   }
 
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return (
       <View
         style={[styles.centerScreen, { backgroundColor: theme.background }]}
@@ -43,32 +41,6 @@ export default function ShoppingListScreen() {
         <Text style={[styles.statusText, { color: theme.muted }]}>
           Loading shopping list...
         </Text>
-      </View>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <View
-        style={[styles.centerScreen, { backgroundColor: theme.background }]}
-      >
-        <Text style={[styles.errorTitle, { color: theme.text }]}>
-          {error ?? 'Could not load pantry items'}
-        </Text>
-        <Pressable
-          onPress={() => {
-            void load();
-          }}
-          style={({ pressed }) => [
-            styles.retryButton,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.retryText, { color: theme.onPrimary }]}>
-            Try again
-          </Text>
-        </Pressable>
       </View>
     );
   }
@@ -275,20 +247,6 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: FontSize.body,
   },
-  errorTitle: {
-    fontSize: FontSize.title,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  retryButton: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-  },
-  retryText: {
-    fontSize: FontSize.body,
-    fontWeight: '600',
-  },
   scrollContent: {
     padding: Spacing.md,
   },
@@ -385,3 +343,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 });
+

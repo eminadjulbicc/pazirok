@@ -12,11 +12,9 @@
  * └── +not-found — Not Found Screen
  */
 
-import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useHeaderOptions } from '@/hooks/use-header-options';
-import { usePantryStore } from '@/store/pantry-store';
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -24,11 +22,6 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
-  const load = usePantryStore((s) => s.load);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   return (
     <>

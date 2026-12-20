@@ -29,9 +29,7 @@ export default function ItemDetailsScreen() {
   const insets = useSafeAreaInsets();
 
   const itemId = Array.isArray(id) ? id[0] : id;
-  const status = usePantryStore((s) => s.status);
-  const error = usePantryStore((s) => s.error);
-  const load = usePantryStore((s) => s.load);
+  const hydrated = usePantryStore((s) => s.hydrated);
   const item = usePantryItem(itemId);
 
   function handleBackToList() {
@@ -42,34 +40,7 @@ export default function ItemDetailsScreen() {
     }
   }
 
-  if (status === 'error') {
-    return (
-      <View
-        style={[styles.centerScreen, { backgroundColor: theme.background }]}
-      >
-        <Stack.Screen options={{ title: 'Error' }} />
-        <Text style={[styles.errorTitle, { color: theme.text }]}>
-          {error ?? 'Could not load pantry items'}
-        </Text>
-        <Pressable
-          onPress={() => {
-            void load();
-          }}
-          style={({ pressed }) => [
-            styles.retryButton,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.primaryButtonText, { color: theme.onPrimary }]}>
-            Try again
-          </Text>
-        </Pressable>
-      </View>
-    );
-  }
-
-  if (status !== 'ready') {
+  if (!hydrated) {
     return (
       <View
         style={[styles.centerScreen, { backgroundColor: theme.background }]}
@@ -282,16 +253,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: Spacing.lg,
     gap: Spacing.md,
-  },
-  errorTitle: {
-    fontSize: FontSize.title,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  retryButton: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
   },
   scrollContent: {
     padding: Spacing.md,

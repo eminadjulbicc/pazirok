@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -15,7 +14,7 @@ import EmptyState from '@/components/EmptyState';
 import FilterChip from '@/components/FilterChip';
 import PantryItemCard from '@/components/PantryItemCard';
 import PantrySummaryHeader from '@/components/PantrySummaryHeader';
-import { FontSize, Radius, Spacing } from '@/constants/theme';
+import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { usePantryStore } from '@/store/pantry-store';
 import type { ExpirationStatus, PantryItem } from '@/types';
@@ -37,26 +36,11 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
 
   const items = usePantryStore((s) => s.items);
-  const status = usePantryStore((s) => s.status);
-  const error = usePantryStore((s) => s.error);
-  const load = usePantryStore((s) => s.load);
-  const refresh = usePantryStore((s) => s.refresh);
+  const hydrated = usePantryStore((s) => s.hydrated);
   const deleteItem = usePantryStore((s) => s.deleteItem);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FilterOption>('all');
   const [sortBy, setSortBy] = useState<SortOption>('none');
-
-  async function handleRefresh() {
-    setRefreshing(true);
-    try {
-      await refresh();
-    } catch {
-      Alert.alert('Refresh failed', 'Could not refresh pantry items.');
-    } finally {
-      setRefreshing(false);
-    }
-  }
 
   function confirmDelete(item: PantryItem) {
     Alert.alert('Delete item?', `"${item.name}" will be removed.`, [
@@ -64,9 +48,7 @@ export default function HomeScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => {
-          void deleteItem(item.id);
-        },
+        onPress: () => deleteItem(item.id),
       },
     ]);
   }
@@ -75,7 +57,7 @@ export default function HomeScreen() {
     setSortBy((current) => (current === option ? 'none' : option));
   }
 
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return (
       <View
         style={[styles.centerScreen, { backgroundColor: theme.background }]}
@@ -84,32 +66,6 @@ export default function HomeScreen() {
         <Text style={[styles.statusText, { color: theme.muted }]}>
           Loading pantry...
         </Text>
-      </View>
-    );
-  }
-
-  if (status === 'error') {
-    return (
-      <View
-        style={[styles.centerScreen, { backgroundColor: theme.background }]}
-      >
-        <Text style={[styles.errorTitle, { color: theme.text }]}>
-          {error ?? 'Could not load pantry items'}
-        </Text>
-        <Pressable
-          onPress={() => {
-            void load();
-          }}
-          style={({ pressed }) => [
-            styles.retryButton,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.retryText, { color: theme.onPrimary }]}>
-            Try again
-          </Text>
-        </Pressable>
       </View>
     );
   }
@@ -158,8 +114,6 @@ export default function HomeScreen() {
         styles.content,
         { paddingBottom: Spacing.md + insets.bottom },
       ]}
-      refreshing={refreshing}
-      onRefresh={handleRefresh}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       ListHeaderComponentStyle={styles.headerSpacing}
       ListHeaderComponent={
@@ -241,22 +195,4 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: FontSize.body,
   },
-  errorTitle: {
-    fontSize: FontSize.title,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  retryButton: {
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  retryText: {
-    fontSize: FontSize.body,
-    fontWeight: '600',
-  },
 });
-

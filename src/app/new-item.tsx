@@ -21,7 +21,7 @@ export default function NewItemModal() {
   }
 
   async function handleCreate(data: PantryItemInput) {
-    await addItem(data);
+    addItem(data);
     close();
   }
 
