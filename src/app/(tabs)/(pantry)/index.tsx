@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -17,10 +16,11 @@ import PantrySummaryHeader from '@/components/PantrySummaryHeader';
 import { FontSize, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { usePantryStore } from '@/store/pantry-store';
-import type { ExpirationStatus, PantryItem } from '@/types';
-
-type FilterOption = 'all' | ExpirationStatus;
-type SortOption = 'none' | 'soonest' | 'most_stock';
+import {
+  usePreferencesStore,
+  type FilterOption,
+} from '@/store/preferences-store';
+import type { PantryItem } from '@/types';
 
 const filterOptions: { value: FilterOption; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -39,8 +39,10 @@ export default function HomeScreen() {
   const hydrated = usePantryStore((s) => s.hydrated);
   const deleteItem = usePantryStore((s) => s.deleteItem);
 
-  const [filter, setFilter] = useState<FilterOption>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('none');
+  const filter = usePreferencesStore((s) => s.filter);
+  const sortBy = usePreferencesStore((s) => s.sortBy);
+  const setFilter = usePreferencesStore((s) => s.setFilter);
+  const toggleSort = usePreferencesStore((s) => s.toggleSort);
 
   function confirmDelete(item: PantryItem) {
     Alert.alert('Delete item?', `"${item.name}" will be removed.`, [
@@ -51,10 +53,6 @@ export default function HomeScreen() {
         onPress: () => deleteItem(item.id),
       },
     ]);
-  }
-
-  function toggleSort(option: Exclude<SortOption, 'none'>) {
-    setSortBy((current) => (current === option ? 'none' : option));
   }
 
   if (!hydrated) {
@@ -196,3 +194,4 @@ const styles = StyleSheet.create({
     fontSize: FontSize.body,
   },
 });
+

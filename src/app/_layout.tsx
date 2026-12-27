@@ -17,7 +17,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 
 export const unstable_settings = {
-  initialRouteName: '(tabs)',
+  anchor: '(tabs)',
 };
 
 export default function RootLayout() {
@@ -48,3 +48,4 @@ export default function RootLayout() {
     </>
   );
 }
+

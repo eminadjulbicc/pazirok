@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -30,6 +31,8 @@ export default function ItemDetailsScreen() {
 
   const itemId = Array.isArray(id) ? id[0] : id;
   const hydrated = usePantryStore((s) => s.hydrated);
+  const consumeItem = usePantryStore((s) => s.consumeItem);
+  const deleteItem = usePantryStore((s) => s.deleteItem);
   const item = usePantryItem(itemId);
 
   function handleBackToList() {
@@ -82,10 +85,48 @@ export default function ItemDetailsScreen() {
     );
   }
 
+  const currentItem = item;
+
+  function handleConsume() {
+    if (currentItem.quantity <= 1) {
+      Alert.alert(
+        'Finish this item?',
+        `Marking the last unit of "${currentItem.name}" as consumed will remove it from your pantry.`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Consume & Remove',
+            style: 'destructive',
+            onPress: () => {
+              consumeItem(currentItem.id);
+              handleBackToList();
+            },
+          },
+        ]
+      );
+      return;
+    }
+    consumeItem(currentItem.id);
+  }
+
+  function confirmDelete() {
+    Alert.alert('Delete item?', `"${currentItem.name}" will be removed.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteItem(currentItem.id);
+          handleBackToList();
+        },
+      },
+    ]);
+  }
+
   const badgeColors =
-    item.status === 'expired'
+    currentItem.status === 'expired'
       ? { bg: theme.dangerBg, text: theme.dangerText }
-      : item.status === 'expiring_soon'
+      : currentItem.status === 'expiring_soon'
         ? { bg: theme.warningBg, text: theme.warningText }
         : { bg: theme.successBg, text: theme.successText };
 
@@ -99,10 +140,10 @@ export default function ItemDetailsScreen() {
     >
       <Stack.Screen
         options={{
-          title: item.name,
+          title: currentItem.name,
           headerRight: () => (
             <Link
-              href={`/edit-item/${item.id}`}
+              href={`/edit-item/${currentItem.id}`}
               style={{
                 color: theme.primary,
                 fontSize: FontSize.body,
@@ -116,12 +157,14 @@ export default function ItemDetailsScreen() {
       />
 
       <View style={styles.container}>
-        <Image source={{ uri: item.photoUrl }} style={styles.photo} />
+        <Image source={{ uri: currentItem.photoUrl }} style={styles.photo} />
 
         <View style={styles.headerBlock}>
-          <Text style={[styles.title, { color: theme.text }]}>{item.name}</Text>
+          <Text style={[styles.title, { color: theme.text }]}>
+            {currentItem.name}
+          </Text>
           <Text style={[styles.subtitle, { color: theme.muted }]}>
-            {item.category} · {item.location}
+            {currentItem.category} · {currentItem.location}
           </Text>
         </View>
 
@@ -133,7 +176,7 @@ export default function ItemDetailsScreen() {
             ]}
           >
             <Text style={[styles.statValue, { color: theme.text }]}>
-              {item.quantity}x
+              {currentItem.quantity}x
             </Text>
             <Text style={[styles.statLabel, { color: theme.muted }]}>
               Quantity
@@ -147,7 +190,7 @@ export default function ItemDetailsScreen() {
             ]}
           >
             <Text style={[styles.statValue, { color: badgeColors.text }]}>
-              {statusLabels[item.status]}
+              {statusLabels[currentItem.status]}
             </Text>
             <Text style={[styles.statLabel, { color: badgeColors.text }]}>
               Status
@@ -161,7 +204,7 @@ export default function ItemDetailsScreen() {
             ]}
           >
             <Text style={[styles.statValue, { color: theme.text }]}>
-              {formatDate(item.expirationDate)}
+              {formatDate(currentItem.expirationDate)}
             </Text>
             <Text style={[styles.statLabel, { color: theme.muted }]}>
               Expires
@@ -169,7 +212,7 @@ export default function ItemDetailsScreen() {
           </View>
         </View>
 
-        {item.storageTips ? (
+        {currentItem.storageTips ? (
           <View
             style={[
               styles.card,
@@ -180,12 +223,12 @@ export default function ItemDetailsScreen() {
               Storage Tips
             </Text>
             <Text style={[styles.cardBody, { color: theme.muted }]}>
-              {item.storageTips}
+              {currentItem.storageTips}
             </Text>
           </View>
         ) : null}
 
-        {item.consumptionHistory ? (
+        {currentItem.consumptionHistory ? (
           <View
             style={[
               styles.card,
@@ -196,7 +239,7 @@ export default function ItemDetailsScreen() {
               Consumption History
             </Text>
             <Text style={[styles.cardBody, { color: theme.muted }]}>
-              {item.consumptionHistory}
+              {currentItem.consumptionHistory}
             </Text>
           </View>
         ) : null}
@@ -209,12 +252,12 @@ export default function ItemDetailsScreen() {
         >
           <Text style={[styles.cardHeading, { color: theme.text }]}>Notes</Text>
           <Text style={[styles.cardBody, { color: theme.muted }]}>
-            {item.notes ? item.notes : 'No notes for this item.'}
+            {currentItem.notes ? currentItem.notes : 'No notes for this item.'}
           </Text>
         </View>
 
         <Pressable
-          onPress={() => console.log('Mark as consumed:', item.id)}
+          onPress={handleConsume}
           style={({ pressed }) => [
             styles.primaryButton,
             { backgroundColor: theme.primary },
@@ -222,7 +265,22 @@ export default function ItemDetailsScreen() {
           ]}
         >
           <Text style={[styles.primaryButtonText, { color: theme.onPrimary }]}>
-            Mark as Consumed
+            {currentItem.quantity > 1
+              ? 'Mark 1 Unit as Consumed'
+              : 'Mark as Consumed'}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={confirmDelete}
+          style={({ pressed }) => [
+            styles.dangerButton,
+            { backgroundColor: theme.dangerBg, borderColor: theme.danger },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.dangerButtonText, { color: theme.dangerText }]}>
+            Delete Item
           </Text>
         </Pressable>
 
@@ -321,6 +379,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   primaryButtonText: {
+    fontSize: FontSize.body,
+    fontWeight: '600',
+  },
+  dangerButton: {
+    paddingVertical: Spacing.md,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  dangerButtonText: {
     fontSize: FontSize.body,
     fontWeight: '600',
   },

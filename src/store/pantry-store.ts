@@ -1,6 +1,6 @@
-import { pantryItems } from "@/data/pantryItems";
+import { getSamplePantryItems } from "@/data/pantryItems";
 import type { PantryItem, PantryItemInput } from "@/types";
-import { deriveExpirationStatus } from "@/utils/validate";
+import { deriveExpirationStatus, today } from "@/utils/validate";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -17,13 +17,14 @@ type PantryState = {
   hydrated: boolean;
   addItem: (input: PantryItemInput) => PantryItem;
   updateItem: (id: string, input: PantryItemInput) => PantryItem | undefined;
+  consumeItem: (id: string) => void;
   deleteItem: (id: string) => void;
 };
 
 export const usePantryStore = create<PantryState>()(
   persist(
     (set, get) => ({
-      items: syncStatuses(pantryItems),
+      items: getSamplePantryItems(),
       hydrated: false,
 
       addItem: (input) => {
@@ -66,6 +67,28 @@ export const usePantryStore = create<PantryState>()(
         return updated;
       },
 
+      consumeItem: (id) => {
+        const existing = get().items.find((item) => item.id === id);
+        if (!existing) {
+          return;
+        }
+        const remaining = Math.round((existing.quantity - 1) * 100) / 100;
+        if (remaining <= 0) {
+          set((state) => ({
+            items: state.items.filter((item) => item.id !== id),
+          }));
+          return;
+        }
+        const updated: PantryItem = {
+          ...existing,
+          quantity: remaining,
+          consumptionHistory: `Last consumed on ${today()} (${remaining}x remaining).`,
+        };
+        set((state) => ({
+          items: state.items.map((item) => (item.id === id ? updated : item)),
+        }));
+      },
+
       deleteItem: (id) => {
         set((state) => ({
           items: state.items.filter((item) => item.id !== id),
@@ -79,7 +102,7 @@ export const usePantryStore = create<PantryState>()(
       version: 1,
       onRehydrateStorage: () => (state) => {
         usePantryStore.setState({
-          items: syncStatuses(state?.items ?? pantryItems),
+          items: syncStatuses(state?.items ?? getSamplePantryItems()),
           hydrated: true,
         });
       },

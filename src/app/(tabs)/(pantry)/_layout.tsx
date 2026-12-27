@@ -4,7 +4,7 @@ import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useTheme } from '@/hooks/use-theme';
 
 export const unstable_settings = {
-  initialRouteName: 'index',
+  anchor: 'index',
 };
 
 export default function PantryLayout() {
@@ -47,4 +47,5 @@ export default function PantryLayout() {
     </Stack>
   );
 }
+
 

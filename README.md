@@ -11,16 +11,14 @@ npx expo start
 
 ## Features
 
-- [x] Typed pantry data model and mock items
+- [x] Typed pantry data model with dynamic sample expiration dates
 - [x] Shared light and dark theme with responsive layout
-- [x] Main pantry list (`FlatList`) with loading, error, and empty states, pull-to-refresh, expiration status filters, sorting, and long-press delete
-- [x] Dynamic item details screen with storage tips, About screen, and custom Not-Found screen (Expo Router)
-- [x] Native bottom tabs (Pantry and Shopping List) with nested Stacks and Add Item modal
+- [x] Main pantry list (`FlatList`) with empty state, expiration status filters, sorting, and long-press delete
+- [x] Dynamic item details screen with working Mark as Consumed, Delete Item, storage tips, About screen, and custom Not-Found screen (Expo Router)
+- [x] Native bottom tabs (Pantry with live urgent badge, Shopping List) with nested Stacks and Add/Edit Item modals
 - [x] Create and edit item forms with input validation and keyboard handling
-- [x] Global Zustand store keeping Pantry, Item Details, Forms, and Shopping List in sync
-- [x] Data saved on the device (Zustand persist + AsyncStorage)
-
-- [ ] Local persistence on the device
+- [x] Global Zustand store keeping Pantry, Item Details, Forms, Tab Badge, and Shopping List in sync
+- [x] Data saved on the device (Zustand `persist` + `AsyncStorage` for pantry items and filter/sort preferences)
 - [ ] Item photos from camera or photo library
 - [ ] Haptic feedback when marking items as consumed
 - [ ] Supabase email/password login and database sync
@@ -53,30 +51,28 @@ npx expo start
 
 | State | Screens Using It | Scope | Reason |
 | :--- | :--- | :--- | :--- |
-| `items` (pantry array) | Pantry list, Item details, Add/Edit modals, Shopping List | Global (Zustand) | Read and updated across all screens |
-| `status` & `error` (load state) | Root layout, Pantry list, Item details, Edit modal, Shopping List | Global (Zustand) | Tracks the single initial load across every screen |
-| `filter` & `sortBy` | Pantry list | Local (`useState`) | Only controls how the list tab displays items |
-| `refreshing` | Pantry list | Local (`useState`) | Only drives the list's pull-to-refresh spinner |
-| `checkedIds` | Shopping List | Local (`useState`) | Only tracks basket checkmarks on the shopping tab |
+| `items` (pantry array) | Pantry list, Tab badge, Item details, Add/Edit modals, Shopping List | Global (Zustand, persisted) | Read and updated across all screens |
+| `hydrated` | Pantry list, Tab badge, Item details, Edit modal, Shopping List | Global (Zustand, runtime only) | Waits for AsyncStorage rehydration before showing saved data |
+| `filter` & `sortBy` | Pantry list, About (reset) | Global (Zustand, persisted) | Remembers the user's preferred view order across restarts |
+| `checkedIds` | Shopping List | Local (`useState`) | Only tracks temporary basket checkmarks on the shopping tab |
 | `values`, `submitted`, `saving` | Add / Edit item form | Local (`useState`) | Temporary draft input that resets when the modal closes |
-
-## Zustand Selector Note
-
-A selector that returns a plain object literal creates a new object reference on every render, which causes Zustand's equality check to detect a change every time and trigger an infinite re-render loop unless each value is selected individually or wrapped with `useShallow`.
-Hub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
 
 ## Saved on the device
 
 **Saved:**
-- `items` — the user's pantry inventory (added, edited, and deleted grocery items), stored in AsyncStorage under the key `pazirok-pantry`.
+- `items` — the user's pantry inventory (added, edited, consumed, and deleted grocery items), stored in AsyncStorage under the key `pazirok-pantry`.
+- `filter` and `sortBy` — the user's last selected expiration filter and sort chip, stored in AsyncStorage under the key `pazirok-preferences`.
 
 **Not saved:**
 - `hydrated` — runtime flag that starts as `false` until device storage finishes loading.
-- `filter` and `sortBy` — only for one screen (temporary Pantry list view controls).
 - `checkedIds` — only for one screen (temporary basket checkmarks on the Shopping List tab).
 - `values`, `submitted`, and `saving` — only for one screen (temporary Add/Edit form draft state).
-- Summary counts, filtered/sorted lists, and restock totals — derived from `items` during render.
-- Store actions (`addItem`, `updateItem`, `deleteItem`) — functions, not data.
+- Summary counts, urgent badge count, filtered/sorted lists, and restock totals — derived from `items` during render.
+- Store actions (`addItem`, `updateItem`, `consumeItem`, `deleteItem`, `setFilter`, `toggleSort`) — functions, not data.
 - Future authentication tokens or passwords — secrets that must not be stored in plain AsyncStorage.
+
+## Zustand Selector Note
+
+A selector that returns a plain object literal creates a new object reference on every render, which causes Zustand's equality check to detect a change every time and trigger an infinite re-render loop unless each value is selected individually or wrapped with `useShallow`.
+
 
