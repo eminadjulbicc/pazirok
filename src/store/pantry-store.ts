@@ -1,9 +1,9 @@
-import { getSamplePantryItems } from "@/data/pantryItems";
-import type { PantryItem, PantryItemInput } from "@/types";
-import { deriveExpirationStatus, today } from "@/utils/validate";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { getSamplePantryItems } from '@/data/pantryItems';
+import type { PantryItem, PantryItemInput } from '@/types';
+import { deriveExpirationStatus, today } from '@/utils/validate';
 
 export function syncStatuses(items: PantryItem[]): PantryItem[] {
   return items.map((item) => ({
@@ -16,7 +16,10 @@ type PantryState = {
   items: PantryItem[];
   hydrated: boolean;
   addItem: (input: PantryItemInput) => PantryItem;
-  updateItem: (id: string, input: PantryItemInput) => PantryItem | undefined;
+  updateItem: (
+    id: string,
+    input: PantryItemInput
+  ) => PantryItem | undefined;
   consumeItem: (id: string) => void;
   deleteItem: (id: string) => void;
 };
@@ -29,7 +32,7 @@ export const usePantryStore = create<PantryState>()(
 
       addItem: (input) => {
         const slug = encodeURIComponent(
-          input.name.toLowerCase().replace(/\s+/g, ""),
+          input.name.toLowerCase().replace(/\s+/g, '')
         );
         const created: PantryItem = {
           id: String(Date.now()),
@@ -39,7 +42,8 @@ export const usePantryStore = create<PantryState>()(
           status: deriveExpirationStatus(input.expirationDate),
           quantity: input.quantity,
           location: input.location,
-          photoUrl: `https://picsum.photos/seed/${slug || "pantryitem"}/600/400`,
+          photoUrl: `https://picsum.photos/seed/${slug || 'pantryitem'}/600/400`,
+          photoUri: input.photoUri,
           notes: input.notes,
         };
         set((state) => ({ items: [created, ...state.items] }));
@@ -59,6 +63,7 @@ export const usePantryStore = create<PantryState>()(
           status: deriveExpirationStatus(input.expirationDate),
           quantity: input.quantity,
           location: input.location,
+          photoUri: input.photoUri,
           notes: input.notes,
         };
         set((state) => ({
@@ -96,7 +101,7 @@ export const usePantryStore = create<PantryState>()(
       },
     }),
     {
-      name: "pazirok-pantry",
+      name: 'pazirok-pantry',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ items: state.items }),
       version: 1,
@@ -106,12 +111,12 @@ export const usePantryStore = create<PantryState>()(
           hydrated: true,
         });
       },
-    },
-  ),
+    }
+  )
 );
 
 export function usePantryItem(id?: string): PantryItem | undefined {
   return usePantryStore((state) =>
-    id ? state.items.find((item) => item.id === id) : undefined,
+    id ? state.items.find((item) => item.id === id) : undefined
   );
 }

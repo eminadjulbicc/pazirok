@@ -1,8 +1,8 @@
 import type {
-    ExpirationStatus,
-    FoodCategory,
-    PantryItem,
-    StorageLocation,
+  ExpirationStatus,
+  FoodCategory,
+  PantryItem,
+  StorageLocation,
 } from "@/types";
 
 export type PantryFormValues = {
@@ -11,6 +11,7 @@ export type PantryFormValues = {
   quantity: string;
   category: FoodCategory | "";
   location: StorageLocation | "";
+  photoUri?: string;
   hasNotes: boolean;
   notes: string;
 };
@@ -23,6 +24,7 @@ export const emptyFormValues: PantryFormValues = {
   quantity: "",
   category: "",
   location: "",
+  photoUri: undefined,
   hasNotes: false,
   notes: "",
 };
@@ -117,6 +119,7 @@ export function toFormValues(item: PantryItem): PantryFormValues {
     quantity: String(item.quantity),
     category: item.category,
     location: item.location,
+    photoUri: item.photoUri,
     hasNotes: Boolean(item.notes),
     notes: item.notes ?? "",
   };

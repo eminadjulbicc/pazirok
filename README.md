@@ -19,8 +19,8 @@ npx expo start
 - [x] Create and edit item forms with input validation and keyboard handling
 - [x] Global Zustand store keeping Pantry, Item Details, Forms, Tab Badge, and Shopping List in sync
 - [x] Data saved on the device (Zustand `persist` + `AsyncStorage` for pantry items and filter/sort preferences)
-- [ ] Item photos from camera or photo library
-- [ ] Haptic feedback when marking items as consumed
+- [x] Item photos from camera or photo library
+- [x] Haptic feedback when marking items as consumed
 - [ ] Supabase email/password login and database sync
 - [ ] Push notifications for expiring items and custom storage location tags
 
@@ -75,4 +75,9 @@ npx expo start
 
 A selector that returns a plain object literal creates a new object reference on every render, which causes Zustand's equality check to detect a change every time and trigger an infinite re-render loop unless each value is selected individually or wrapped with `useShallow`.
 
+## Device feature
+
+- **Feature:** Item photos from the photo library or camera (`expo-image-picker` and `expo-file-system`), plus haptic feedback (`expo-haptics`).
+- **What the user does with it:** In the Add Item and Edit Item modals, users can choose an existing picture from their photo library or take a new photo of a grocery item with the camera. Picked photos are copied into the app's document directory (`Paths.document`) so they stay visible across restarts. Haptic feedback confirms saved items, consumed units, and form validation errors.
+- **Permissions needed:** Camera access (`cameraPermission`) is requested only when the user taps **Take Photo**. If refused, the app explains what is missing and still allows saving without a photo; if the system stops asking, the app offers an **Open settings** alert. Choosing from the system photo library requires no permission.
 

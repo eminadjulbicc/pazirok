@@ -20,7 +20,6 @@ export default function ShoppingListScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
-
   const items = usePantryStore((s) => s.items);
   const hydrated = usePantryStore((s) => s.hydrated);
 

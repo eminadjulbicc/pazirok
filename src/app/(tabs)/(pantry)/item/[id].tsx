@@ -2,12 +2,14 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyState from '@/components/EmptyState';
@@ -87,7 +89,7 @@ export default function ItemDetailsScreen() {
 
   const currentItem = item;
 
-  function handleConsume() {
+    function handleConsume() {
     if (currentItem.quantity <= 1) {
       Alert.alert(
         'Finish this item?',
@@ -98,6 +100,11 @@ export default function ItemDetailsScreen() {
             text: 'Consume & Remove',
             style: 'destructive',
             onPress: () => {
+              if (Platform.OS !== 'web') {
+                void Haptics.notificationAsync(
+                  Haptics.NotificationFeedbackType.Success
+                );
+              }
               consumeItem(currentItem.id);
               handleBackToList();
             },
@@ -106,8 +113,12 @@ export default function ItemDetailsScreen() {
       );
       return;
     }
+    if (Platform.OS !== 'web') {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
     consumeItem(currentItem.id);
   }
+
 
   function confirmDelete() {
     Alert.alert('Delete item?', `"${currentItem.name}" will be removed.`, [
@@ -157,7 +168,10 @@ export default function ItemDetailsScreen() {
       />
 
       <View style={styles.container}>
-        <Image source={{ uri: currentItem.photoUrl }} style={styles.photo} />
+        <Image
+  source={{ uri: currentItem.photoUri ?? currentItem.photoUrl }}
+  style={styles.photo}
+/>
 
         <View style={styles.headerBlock}>
           <Text style={[styles.title, { color: theme.text }]}>

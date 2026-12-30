@@ -58,7 +58,7 @@ export default function PantryItemCard({
       ]}
     >
       <View>
-        <Image source={{ uri: item.photoUrl }} style={styles.photo} />
+        <Image source={{ uri: item.photoUri ?? item.photoUrl }} style={styles.photo} />
         <Text
           style={[
             styles.badge,
